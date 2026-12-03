@@ -2,7 +2,7 @@
 
 Посетитель выбирает дизельный генератор и запрашивает цену. Сайт выдаёт номер заявки. Менеджер получает в Telegram модель и контакт под тем же номером, нажимает «В работу», а после обработки — «Закрыть».
 
-**[Открыть сайт](https://catalog-production-ba41734b.up.railway.app/) · [Посмотреть видео, 51 секунда](demo/telegram-live.mp4) · [Открыть результаты тестов](https://github.com/dreddmojonge-spec/tokovaya-generator-catalog/actions/workflows/tests.yml)**
+**[Открыть сайт](https://catalog-production-ba41734b.up.railway.app/) · [Посмотреть видео, 51 секунда](demo/telegram-live.mp4) · [Исходники на GitHub](https://github.com/dreddmojonge-spec/tokovaya-generator-catalog) · [Результаты тестов](https://github.com/dreddmojonge-spec/tokovaya-generator-catalog/actions/workflows/tests.yml)**
 
 [![Статус тестов API и Telegram](https://github.com/dreddmojonge-spec/tokovaya-generator-catalog/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/dreddmojonge-spec/tokovaya-generator-catalog/actions/workflows/tests.yml)
 
