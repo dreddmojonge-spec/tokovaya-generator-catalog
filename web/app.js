@@ -4,6 +4,7 @@
   const PRODUCTS_URL = "/api/products";
   const LEADS_URL = "/api/leads";
   const REQUEST_TIMEOUT_MS = 12000;
+  const LEAD_SESSION_KEY = "tokovaya.lead.v1";
   const SAFE_ID_PATTERN = /^[a-z0-9-]+$/i;
 
   const productGrid = document.getElementById("product-grid");
@@ -316,6 +317,7 @@
       hideCatalogStatus();
       catalogMeta.textContent = formatModelCount(validItems.length);
       renderProducts(validItems);
+      restoreLeadSession(validItems);
     } catch (error) {
       productGrid.replaceChildren();
       catalogMeta.textContent = "Ошибка загрузки";
@@ -335,6 +337,58 @@
   }
 
   /* Lead dialog & form */
+
+  function storeLeadSession(state) {
+    try {
+      if (state) {
+        window.sessionStorage.setItem(LEAD_SESSION_KEY, JSON.stringify(state));
+      } else {
+        window.sessionStorage.removeItem(LEAD_SESSION_KEY);
+      }
+    } catch {
+      // The form still works when the browser disables session storage.
+    }
+  }
+
+  function saveLeadDraft(open = leadDialog.open) {
+    if (!selectedProduct || isCompletedSubmission) return;
+    const name = leadNameInput.value;
+    const contact = leadContactInput.value;
+    const attemptKey = pendingAttempt && pendingAttempt.signature === JSON.stringify(currentLeadPayload())
+      ? pendingAttempt.key : null;
+    storeLeadSession(name || contact || attemptKey ? {
+      productId: selectedProduct.id, name, contact, open, attemptKey,
+    } : null);
+  }
+
+  function restoreLeadSession(products) {
+    let state;
+    try {
+      state = JSON.parse(window.sessionStorage.getItem(LEAD_SESSION_KEY));
+    } catch {
+      return;
+    }
+    if (!state) return;
+    const index = products.findIndex((product) => product.id === state.productId);
+    if (index < 0) return;
+    const product = products[index];
+    const trigger = productGrid.children[index].querySelector("button");
+    if (Number.isSafeInteger(state.leadId) && state.leadId > 0) {
+      openLeadDialog(product, trigger);
+      showLeadSuccess(state.leadId);
+      return;
+    }
+    if (typeof state.name !== "string" || typeof state.contact !== "string") return;
+    selectedProduct = product;
+    leadNameInput.value = state.name;
+    leadContactInput.value = state.contact;
+    if (typeof state.attemptKey === "string") {
+      pendingAttempt = { key: state.attemptKey, signature: JSON.stringify(currentLeadPayload()) };
+      setSubmitButtonMode("retry");
+      showFormStatus("Подтверждение ещё не получено. Повторите отправку, чтобы узнать номер заявки.");
+    }
+    if (state.open) openLeadDialog(product, trigger);
+  }
 
   function setFieldError(inputEl, errorEl, message) {
     errorEl.textContent = message;
@@ -420,6 +474,7 @@
     }
 
     leadNameInput.focus();
+    saveLeadDraft();
   }
 
   function restoreTriggerFocus() {
@@ -443,6 +498,11 @@
 
   function closeLeadDialog() {
     stopWaitingForLead();
+    if (isCompletedSubmission) {
+      storeLeadSession(null);
+    } else {
+      saveLeadDraft(false);
+    }
 
     if (typeof leadDialog.close === "function") {
       if (leadDialog.open) {
@@ -454,9 +514,17 @@
     }
   }
 
-  function validateLeadFields() {
-    const trimmedName = leadNameInput.value.trim();
-    const trimmedContact = leadContactInput.value.trim();
+  function currentLeadPayload() {
+    return {
+      product_id: selectedProduct.id,
+      name: leadNameInput.value.trim(),
+      contact: leadContactInput.value.trim(),
+    };
+  }
+
+  function validateLeadFields(payload) {
+    const trimmedName = payload.name;
+    const trimmedContact = payload.contact;
 
     let firstInvalid = null;
 
@@ -490,18 +558,17 @@
 
     if (firstInvalid) {
       firstInvalid.focus();
-      return null;
+      return false;
     }
 
-    return {
-      name: trimmedName,
-      contact: trimmedContact,
-    };
+    return true;
   }
 
   function showLeadSuccess(leadId) {
     isCompletedSubmission = true;
     pendingAttempt = null;
+    leadForm.reset();
+    storeLeadSession({ productId: selectedProduct.id, leadId });
     leadForm.hidden = true;
     clearFormStatus();
 
@@ -520,16 +587,10 @@
     }
 
     clearFormStatus();
-    const validated = validateLeadFields();
-    if (!validated) {
+    const payload = currentLeadPayload();
+    if (!validateLeadFields(payload)) {
       return;
     }
-
-    const payload = {
-      product_id: selectedProduct.id,
-      name: validated.name,
-      contact: validated.contact,
-    };
     const signature = JSON.stringify(payload);
 
     if (!pendingAttempt || pendingAttempt.signature !== signature) {
@@ -540,6 +601,7 @@
     }
 
     const idempotencyKey = pendingAttempt.key;
+    saveLeadDraft();
 
     const controller = new AbortController();
     activeLeadController = controller;
@@ -627,13 +689,17 @@
     } finally {
       if (activeLeadController === controller) {
         activeLeadController = null;
-        if (!isCompletedSubmission) setSubmitButtonMode(nextButtonMode);
+        if (!isCompletedSubmission) {
+          setSubmitButtonMode(nextButtonMode);
+          saveLeadDraft();
+        }
       }
     }
   }
 
   function handleFieldChange(inputEl, errorEl) {
     pendingAttempt = null;
+    saveLeadDraft();
     setFieldError(inputEl, errorEl, "");
     clearFormStatus();
     if (!activeLeadController) {
@@ -648,6 +714,7 @@
   }
 
   leadForm.addEventListener("submit", handleLeadSubmit);
+  window.addEventListener("pagehide", () => saveLeadDraft());
 
   leadNameInput.addEventListener("input", () => {
     handleFieldChange(leadNameInput, leadNameError);
@@ -658,10 +725,16 @@
   });
 
   dialogCloseBtn.addEventListener("click", closeLeadDialog);
-  leadCancelBtn.addEventListener("click", closeLeadDialog);
+  leadCancelBtn.addEventListener("click", () => {
+    if (!pendingAttempt) leadForm.reset();
+    closeLeadDialog();
+  });
   leadSuccessCloseBtn.addEventListener("click", closeLeadDialog);
 
-  leadDialog.addEventListener("cancel", stopWaitingForLead);
+  leadDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeLeadDialog();
+  });
 
   leadDialog.addEventListener("close", () => {
     if (leadDialog.open) return;
