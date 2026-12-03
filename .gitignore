@@ -1,0 +1,9 @@
+.venv/
+.deps/
+.env
+__pycache__/
+*.py[cod]
+data/
+*.sqlite3*
+.codex-gemini/
+.pytest_cache/

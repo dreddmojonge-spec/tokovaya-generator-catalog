@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Токовая — каталог дизельных генераторов</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Токовая — в начало">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Токовая</span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a class="nav-link" href="#catalog">Каталог</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <h1 class="hero-title" id="hero-title">Дизельные генераторы</h1>
+          <p class="hero-lead">
+            Выберите мощность и запросите цену у менеджера.
+          </p>
+          <a class="btn btn-primary hero-cta" href="#catalog">Выбрать модель</a>
+        </div>
+
+        <figure class="hero-media">
+          <div class="media-frame">
+            <img
+              id="hero-image"
+              src="/assets/dg-100.webp"
+              alt="Дизельный генератор ДГ-100"
+              width="800"
+              height="600"
+              decoding="async"
+              fetchpriority="high"
+            >
+          </div>
+          <figcaption class="hero-caption">
+            <span>Дизельный генератор ДГ-100</span>
+            <span>100 кВт</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" id="catalog-title">Каталог моделей</h2>
+          <p class="catalog-meta" id="catalog-meta" aria-live="polite">Загрузка…</p>
+        </div>
+
+        <div class="catalog-status" id="catalog-status" role="status" aria-live="polite" hidden></div>
+
+        <ul class="product-grid" id="product-grid" aria-busy="true"></ul>
+        <noscript>Включите JavaScript, чтобы выбрать модель и отправить заявку.</noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">Токовая</span>
+      <a class="footer-link" href="#top">Наверх</a>
+    </div>
+  </footer>
+
+  <dialog class="lead-dialog" id="lead-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="dialog-title">Запрос цены</h2>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Закрыть окно">×</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="selected-model">
+        <div class="selected-model-info">
+          <span class="selected-model-label">Выбранная модель</span>
+          <strong class="selected-model-name" id="selected-model-name"></strong>
+        </div>
+        <span class="selected-model-power" id="selected-model-power"></span>
+      </div>
+
+      <form class="lead-form" id="lead-form" method="post" novalidate>
+        <div class="field">
+          <label class="field-label" for="lead-name">Имя</label>
+          <input
+            class="field-input"
+            id="lead-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            aria-describedby="lead-name-error"
+          >
+          <p class="field-error" id="lead-name-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="lead-contact">Контакт</label>
+          <input
+            class="field-input"
+            id="lead-contact"
+            name="contact"
+            type="text"
+            required
+            aria-describedby="lead-contact-hint lead-contact-error"
+          >
+          <p class="field-hint" id="lead-contact-hint">Телефон, электронная почта или имя в Telegram.</p>
+          <p class="field-error" id="lead-contact-error" role="alert"></p>
+        </div>
+
+        <div class="form-status" id="form-status" role="alert" aria-live="assertive" hidden></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="lead-submit">Отправить заявку</button>
+          <button type="button" class="btn btn-secondary" id="lead-cancel">Отмена</button>
+        </div>
+      </form>
+
+      <div class="lead-success" id="lead-success" hidden tabindex="-1" role="status" aria-live="polite">
+        <p class="lead-success-title" id="lead-success-title"></p>
+        <p class="lead-success-detail" id="lead-success-detail"></p>
+        <button type="button" class="btn btn-primary" id="lead-success-close">Закрыть</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
